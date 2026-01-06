@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>M01k45 Void Terminal - Hollow Knight Edition</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            background: radial-gradient(circle at center, #0d0517 0%, #000000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+        .terminal-window {
+            width: 96%;
+            max-width: 1200px;
+            height: 92vh;
+            background: #0a0315;
+            border: 4px solid #5e42a6;
+            border-radius: 12px;
+            box-shadow: 
+                0 0 30px #8e44ad,
+                inset 0 0 40px rgba(142, 68, 173, 0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .terminal-header {
+            background: linear-gradient(to right, #5e42a6, #8e44ad);
+            color: #f5f5f5;
+            padding: 10px 20px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .header-title {
+            letter-spacing: 2px;
+        }
+        .terminal-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            color: #e0d0ff;
+            line-height: 1.5;
+        }
+        .line {
+            margin: 6px 0;
+            animation: fadein 0.4s;
+        }
+        @keyframes fadein {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .prompt {
+            color: #8e44ad;
+            font-weight: bold;
+        }
+        input {
+            background: transparent;
+            border: none;
+            color: #e0d0ff;
+            font-family: 'Courier New', monospace;
+            font-size: 17px;
+            outline: none;
+            width: 100%;
+            caret-color: #8e44ad;
+        }
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0315;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5e42a6;
+            border-radius: 6px;
+            box-shadow: 0 0 10px #8e44ad;
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal-window">
+        <div class="terminal-header">
+            <div class="header-title">M01k45 @ HOLLOW KNIGHT VOID TERMINAL</div>
+            <div>Escribe "help" • "clear" para limpiar • Solo para almas valientes</div>
+        </div>
+        <div class="terminal-body" id="output">
+            <div class="line">         .         </div>
+            <div class="line">       .   .       </div>
+            <div class="line">     .       .     </div>
+            <div class="line">   .    M01k45    .  </div>
+            <div class="line">     .       .     </div>
+            <div class="line">       .   .       </div>
+            <div class="line">         .         </div>
+            <br>
+            <div class="line">Bienvenido, Viajero del Vacío...</div>
+            <div class="line">Este es tu santuario de práctica de pentesting.</div>
+            <div class="line">Herramientas del abismo disponibles: nmap • sqlmap • hydra • gobuster • enum4linux • smbclient • john • hashcat • nikto • wfuzz • metasploit • netcat...</div>
+            <div class="line">Escribe <strong>help</strong> para ver todas las herramientas del Vacío.</div>
+            <br>
+        </div>
+        <div style="display:flex; padding: 0 20px 15px;">
+            <span class="prompt">M01k45@void:~#</span>
+            <input type="text" id="command" autofocus autocomplete="off">
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const input = document.getElementById('command');
+
+        const tools = {
+            nmap: { desc: "Explorador de redes y puertos del Vacío", options: {
+                '-sS': 'Escaneo sigiloso SYN', '-sV': 'Detección de versión', '-A': 'Modo agresivo', '-p': 'Puertos', '-O': 'Detección de SO', '--script': 'Scripts NSE'
+            }},
+            enum4linux: { desc: "Enumeración completa de sistemas Windows/Samba", options: {
+                '-a': 'Todo (usuarios, grupos, shares, políticas)', '-U': 'Listar usuarios', '-S': 'Listar shares',
+                '-G': 'Listar grupos', '-P': 'Política de contraseñas', '-r': 'Enumerar usuarios vía RID cycling',
+                '-i': 'Info básica del dominio', '-o': 'Info del sistema operativo'
+            }},
+            smbclient: { desc: "Cliente SMB para explorar recursos Windows compartidos", options: {
+                '-L': 'Listar shares disponibles', '-U': 'Usuario', '-I': 'IP destino', '-N': 'Sin contraseña (null session)',
+                '//IP/share': 'Conectarse a un share', '-c': 'Ejecutar comandos en batch', 'get': 'Descargar archivo',
+                'put': 'Subir archivo', 'ls': 'Listar contenido', '-t': 'Timeout'
+            }},
+            nikto: { desc: "Escáner de servidores web corruptos", options: { '-h': 'Host', '-ssl': 'Forzar SSL', '-Tuning': 'Tipos de pruebas' }},
+            gobuster: { desc: "Buscador rápido de caminos ocultos", options: { 'dir': 'Directorios', 'dns': 'Subdominios', '-u': 'URL', '-w': 'Wordlist' }},
+            sqlmap: { desc: "Explotador automático de inyecciones SQL", options: { '-u': 'URL', '--dbs': 'Bases de datos', '--dump': 'Extraer datos', '--os-shell': 'Shell del sistema' }},
+            hydra: { desc: "Bestia que rompe credenciales online", options: { '-l': 'Usuario', '-P': 'Wordlist', 'ssh://': 'SSH', 'http-post-form': 'Formularios' }},
+            john: { desc: "Rompedor de hashes clásico", options: { '--wordlist': 'Diccionario', '--rules': 'Reglas' }},
+            hashcat: { desc: "Rompedor de hashes ultra rápido (GPU)", options: { '-m': 'Tipo hash', '-a': 'Modo ataque' }},
+            msfconsole: { desc: "El Metasploit, arma legendaria del Vacío", options: { 'use': 'Módulo', 'set': 'Opciones', 'exploit': 'Lanzar' }},
+            wfuzz: { desc: "Fuzzer del Vacío para parámetros y rutas", options: { '-w': 'Wordlist', 'FUZZ': 'Payload' }},
+            netcat: { desc: "Navaja suiza del inframundo", options: { '-l': 'Escuchar', '-e': 'Bind shell', '-zv': 'Banner grabbing' }},
+            whois: { desc: "Consulta registros del mundo exterior", options: {}},
+            dig: { desc: "Interrogador de nombres de dominio", options: {}},
+            curl: { desc: "Cliente para hablar con servidores", options: { '-X': 'Método', '-d': 'Datos', '-H': 'Headers' }}
+        };
+
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = this.value.trim();
+                if (!cmd) return;
+
+                addLine(`<span class="prompt">M01k45@void:~#</span> ${cmd}`);
+                
+                if (cmd.toLowerCase() === 'clear' || cmd.toLowerCase() === 'clean') {
+                    output.innerHTML = '';
+                    addLine("El Vacío ha sido limpiado...");
+                } else if (cmd.toLowerCase() === 'help') {
+                    addLine(`<strong style="color:#8e44ad;">Herramientas del Vacío disponibles:</strong>`);
+                    Object.keys(tools).sort().forEach(t => {
+                        addLine(` <span style="color:#bb88ff;">${t.padEnd(14)}</span> → ${tools[t].desc}`);
+                    });
+                } else {
+                    processCommand(cmd);
+                }
+                
+                this.value = '';
+                output.scrollTop = output.scrollHeight;
+            }
+        });
+
+        function addLine(text) {
+            const div = document.createElement('div');
+            div.className = 'line';
+            div.innerHTML = text;
+            output.appendChild(div);
+        }
+
+        function processCommand(fullCmd) {
+            const parts = fullCmd.split(/\s+/);
+            const cmd = parts[0].toLowerCase();
+
+            if (tools[cmd]) {
+                const tool = tools[cmd];
+                addLine(`<strong style="color:#8e44ad;">▸ Herramienta del Vacío:</strong> <span style="color:#d0a8ff;">${cmd.toUpperCase()}</span> — ${tool.desc}`);
+
+                let i = 1;
+                while (i < parts.length) {
+                    let arg = parts[i];
+                    if (arg.startsWith('-') || arg.startsWith('--')) {
+                        const flag = arg.split('=')[0];
+                        const exp = tool.options[flag] || tool.options[arg] || "Opción válida (no documentada en este grimorio)";
+                        addLine(`   <span style="color:#bb88ff;">${arg}</span> → ${exp}`);
+                    } else if (arg.includes('://') || /\d+\.\d+\.\d+\.\d+/.test(arg) || arg.includes('.')) {
+                        addLine(`   <span style="color:#ff99cc;">${arg}</span> → Objetivo / Dominio / IP`);
+                    } else {
+                        addLine(`   <span style="color:#a8ffbb;">${arg}</span> → Parámetro adicional`);
+                    }
+                    i++;
+                }
+
+                addLine(`<br><strong style="color:#8e44ad;">▸ Efecto en el Vacío:</strong>`);
+                addLine(`Este comando invocaría <strong>${cmd}</strong> en el mundo real para enumerar, escanear o explotar el objetivo.`);
+                addLine(`Aquí solo se estudia... nada se daña. Practica con libertad, Viajero.\n`);
+            } else {
+                addLine(`<span style="color:#ff5555;">Comando desconocido en este reino: ${cmd}</span>`);
+                addLine(`Usa <strong>help</strong> para ver las herramientas del Vacío.\n`);
+            }
+        }
+
+        window.onclick = () => input.focus();
+    </script>
+</body>
+</html>
